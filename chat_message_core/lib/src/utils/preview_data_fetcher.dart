@@ -1,0 +1,239 @@
+import 'dart:async';
+import 'dart:convert';
+
+import 'package:html/dom.dart';
+import 'package:html/parser.dart' as parser;
+import 'package:http/http.dart' as http;
+
+import 'regex.dart';
+import '../models/preview_data.dart';
+
+/// Parses provided text and returns [PreviewData] for the first found link.
+/// Optionally accepts an [imageSizeResolver] to obtain image dimensions
+/// without depending on Flutter. If null, dimensions default to 0.0.
+Future<PreviewData> getPreviewData(
+  String text, {
+  Future<({double height, double width})> Function(String url)? imageSizeResolver,
+  String? proxy,
+  Duration? requestTimeout,
+  String? userAgent,
+}) async {
+  const previewData = PreviewData();
+
+  String? previewDataDescription;
+  PreviewDataImage? previewDataImage;
+  String? previewDataTitle;
+  String? previewDataUrl;
+
+  try {
+    final emailRegexp = RegExp(regexEmail, caseSensitive: false);
+    final textWithoutEmails =
+        text.replaceAllMapped(emailRegexp, (match) => '').trim();
+    if (textWithoutEmails.isEmpty) return previewData;
+
+    final urlRegexp = RegExp(regexLink, caseSensitive: false);
+    final matches = urlRegexp.allMatches(textWithoutEmails);
+    if (matches.isEmpty) return previewData;
+
+    var url = textWithoutEmails.substring(
+      matches.first.start,
+      matches.first.end,
+    );
+
+    if (!url.toLowerCase().startsWith('http')) {
+      url = 'https://$url';
+    }
+    previewDataUrl = _calculateUrl(url, proxy);
+    final uri = Uri.parse(previewDataUrl);
+    final response = await http
+        .get(uri, headers: {'User-Agent': userAgent ?? 'WhatsApp/2'})
+        .timeout(requestTimeout ?? const Duration(seconds: 5));
+    final document = parser.parse(utf8.decode(response.bodyBytes));
+
+    final imageRegexp = RegExp(regexImageContentType);
+
+    if (imageRegexp.hasMatch(response.headers['content-type'] ?? '')) {
+      final size = imageSizeResolver != null
+          ? await imageSizeResolver(previewDataUrl)
+          : (height: 0.0, width: 0.0);
+      previewDataImage = PreviewDataImage(
+        height: size.height,
+        url: previewDataUrl,
+        width: size.width,
+      );
+      return PreviewData(image: previewDataImage, link: previewDataUrl);
+    }
+
+    if (!_hasUTF8Charset(document)) {
+      return previewData;
+    }
+
+    final title = _getTitle(document);
+    if (title != null) {
+      previewDataTitle = title.trim();
+    }
+
+    final description = _getDescription(document);
+    if (description != null) {
+      previewDataDescription = description.trim();
+    }
+
+    final imageUrls = _getImageUrls(document, url);
+
+    String imageUrl;
+
+    if (imageUrls.isNotEmpty) {
+      imageUrl =
+          imageUrls.length == 1
+              ? _calculateUrl(imageUrls[0], proxy)
+              : await _getBiggestImageUrl(imageUrls, proxy, imageSizeResolver);
+
+      final size = imageSizeResolver != null
+          ? await imageSizeResolver(imageUrl)
+          : (height: 0.0, width: 0.0);
+      previewDataImage = PreviewDataImage(
+        height: size.height,
+        url: imageUrl,
+        width: size.width,
+      );
+    }
+    return PreviewData(
+      description: previewDataDescription,
+      image: previewDataImage,
+      link: previewDataUrl,
+      title: previewDataTitle,
+    );
+  } catch (e) {
+    return PreviewData(
+      description: previewDataDescription,
+      image: previewDataImage,
+      link: previewDataUrl,
+      title: previewDataTitle,
+    );
+  }
+}
+
+String _calculateUrl(String baseUrl, String? proxy) {
+  if (proxy != null) {
+    return '$proxy$baseUrl';
+  }
+
+  return baseUrl;
+}
+
+String? _getMetaContent(Document document, String propertyValue) {
+  final meta = document.getElementsByTagName('meta');
+  final element = meta.firstWhere(
+    (e) => e.attributes['property'] == propertyValue,
+    orElse:
+        () => meta.firstWhere(
+          (e) => e.attributes['name'] == propertyValue,
+          orElse: () => Element.tag(null),
+        ),
+  );
+
+  return element.attributes['content']?.trim();
+}
+
+bool _hasUTF8Charset(Document document) {
+  final emptyElement = Element.tag(null);
+  final meta = document.getElementsByTagName('meta');
+  final element = meta.firstWhere(
+    (e) => e.attributes.containsKey('charset'),
+    orElse: () => emptyElement,
+  );
+  if (element == emptyElement) return true;
+  return (element.attributes['charset'] ?? '').toLowerCase() == 'utf-8';
+}
+
+String? _getTitle(Document document) {
+  final titleElements = document.getElementsByTagName('title');
+  if (titleElements.isNotEmpty) return titleElements.first.text;
+
+  return _getMetaContent(document, 'og:title') ??
+      _getMetaContent(document, 'twitter:title') ??
+      _getMetaContent(document, 'og:site_name');
+}
+
+String? _getDescription(Document document) =>
+    _getMetaContent(document, 'og:description') ??
+    _getMetaContent(document, 'description') ??
+    _getMetaContent(document, 'twitter:description');
+
+List<String> _getImageUrls(Document document, String baseUrl) {
+  final meta = document.getElementsByTagName('meta');
+  var attribute = 'content';
+  var elements =
+      meta
+          .where(
+            (e) =>
+                e.attributes['property'] == 'og:image' ||
+                e.attributes['property'] == 'twitter:image',
+          )
+          .toList();
+
+  if (elements.isEmpty) {
+    elements = document.getElementsByTagName('img');
+    attribute = 'src';
+  }
+
+  return elements.fold<List<String>>([], (previousValue, element) {
+    final actualImageUrl = _getActualImageUrl(
+      baseUrl,
+      element.attributes[attribute]?.trim(),
+    );
+
+    return actualImageUrl != null
+        ? [...previousValue, actualImageUrl]
+        : previousValue;
+  });
+}
+
+String? _getActualImageUrl(String baseUrl, String? imageUrl) {
+  if (imageUrl == null || imageUrl.isEmpty || imageUrl.startsWith('data')) {
+    return null;
+  }
+
+  if (imageUrl.contains('.svg') || imageUrl.contains('.gif')) return null;
+
+  if (imageUrl.startsWith('//')) imageUrl = 'https:$imageUrl';
+
+  if (!imageUrl.startsWith('http')) {
+    if (baseUrl.endsWith('/') && imageUrl.startsWith('/')) {
+      imageUrl = '${baseUrl.substring(0, baseUrl.length - 1)}$imageUrl';
+    } else if (!baseUrl.endsWith('/') && !imageUrl.startsWith('/')) {
+      imageUrl = '$baseUrl/$imageUrl';
+    } else {
+      imageUrl = '$baseUrl$imageUrl';
+    }
+  }
+
+  return imageUrl;
+}
+
+Future<String> _getBiggestImageUrl(
+  List<String> imageUrls,
+  String? proxy,
+  Future<({double height, double width})> Function(String url)? imageSizeResolver,
+) async {
+  if (imageUrls.length > 5) {
+    imageUrls.removeRange(5, imageUrls.length);
+  }
+
+  var currentUrl = imageUrls[0];
+  var currentArea = 0.0;
+
+  await Future.forEach(imageUrls, (String url) async {
+    final resolvedUrl = _calculateUrl(url, proxy);
+    final size = imageSizeResolver != null
+        ? await imageSizeResolver(resolvedUrl)
+        : (height: 0.0, width: 0.0);
+    final area = size.width * size.height;
+    if (area > currentArea) {
+      currentArea = area;
+      currentUrl = resolvedUrl;
+    }
+  });
+
+  return currentUrl;
+}
