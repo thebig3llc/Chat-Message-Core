@@ -96,7 +96,7 @@ void main() async {
 
   // ── Partial messages ─────────────────────────────────────────────────────
   print('--- Partial messages ---');
-  final partial = PartialTextModel(text: 'A partial message being composed…');
+  final partial = const PartialTextModel(text: 'A partial message being composed…');
   final full = TextMessageModel.fromPartial(
     id: 'msg-5',
     author: alice,
@@ -141,9 +141,10 @@ void main() async {
   var messageItems = 0;
 
   for (final item in chatItems) {
-    if (item is DateHeader) dateHeaders++;
-    else if (item is MessageSpacer) spacers++;
-    else if (item is Map) messageItems++;
+    if (item is DateHeader) {
+      dateHeaders++;
+    } else if (item is MessageSpacer) {spacers++;}
+    else if (item is Map){ messageItems++;}
   }
 
   print('Total items   : ${chatItems.length}');

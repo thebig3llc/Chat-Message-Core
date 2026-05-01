@@ -2,7 +2,6 @@ import 'dart:math';
 import 'package:intl/intl.dart';
 import '../models/message.dart';
 import '../models/image_message.dart';
-import '../models/text_message.dart';
 import '../models/chat_user.dart';
 import '../enums/message_type.dart';
 import '../models/date_header.dart';
