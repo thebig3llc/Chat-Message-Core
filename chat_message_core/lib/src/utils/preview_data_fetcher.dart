@@ -13,7 +13,8 @@ import '../models/preview_data.dart';
 /// without depending on Flutter. If null, dimensions default to 0.0.
 Future<PreviewData> getPreviewData(
   String text, {
-  Future<({double height, double width})> Function(String url)? imageSizeResolver,
+  Future<({double height, double width})> Function(String url)?
+  imageSizeResolver,
   String? proxy,
   Duration? requestTimeout,
   String? userAgent,
@@ -53,9 +54,10 @@ Future<PreviewData> getPreviewData(
     final imageRegexp = RegExp(regexImageContentType);
 
     if (imageRegexp.hasMatch(response.headers['content-type'] ?? '')) {
-      final size = imageSizeResolver != null
-          ? await imageSizeResolver(previewDataUrl)
-          : (height: 0.0, width: 0.0);
+      final size =
+          imageSizeResolver != null
+              ? await imageSizeResolver(previewDataUrl)
+              : (height: 0.0, width: 0.0);
       previewDataImage = PreviewDataImage(
         height: size.height,
         url: previewDataUrl,
@@ -88,9 +90,10 @@ Future<PreviewData> getPreviewData(
               ? _calculateUrl(imageUrls[0], proxy)
               : await _getBiggestImageUrl(imageUrls, proxy, imageSizeResolver);
 
-      final size = imageSizeResolver != null
-          ? await imageSizeResolver(imageUrl)
-          : (height: 0.0, width: 0.0);
+      final size =
+          imageSizeResolver != null
+              ? await imageSizeResolver(imageUrl)
+              : (height: 0.0, width: 0.0);
       previewDataImage = PreviewDataImage(
         height: size.height,
         url: imageUrl,
@@ -214,7 +217,8 @@ String? _getActualImageUrl(String baseUrl, String? imageUrl) {
 Future<String> _getBiggestImageUrl(
   List<String> imageUrls,
   String? proxy,
-  Future<({double height, double width})> Function(String url)? imageSizeResolver,
+  Future<({double height, double width})> Function(String url)?
+  imageSizeResolver,
 ) async {
   if (imageUrls.length > 5) {
     imageUrls.removeRange(5, imageUrls.length);
@@ -225,9 +229,10 @@ Future<String> _getBiggestImageUrl(
 
   await Future.forEach(imageUrls, (String url) async {
     final resolvedUrl = _calculateUrl(url, proxy);
-    final size = imageSizeResolver != null
-        ? await imageSizeResolver(resolvedUrl)
-        : (height: 0.0, width: 0.0);
+    final size =
+        imageSizeResolver != null
+            ? await imageSizeResolver(resolvedUrl)
+            : (height: 0.0, width: 0.0);
     final area = size.width * size.height;
     if (area > currentArea) {
       currentArea = area;

@@ -101,14 +101,7 @@ abstract class Room extends Equatable {
   /// Two rooms are considered equal if all these properties have the same values.
   /// This enables value-based equality instead of reference-based equality.
   @override
-  List<Object?> get props => [
-    createdAt,
-    id,
-    imageUrl,
-    name,
-    updatedAt,
-    users,
-  ];
+  List<Object?> get props => [createdAt, id, imageUrl, name, updatedAt, users];
 }
 
 /// Private implementation class that provides concrete copyWith functionality.

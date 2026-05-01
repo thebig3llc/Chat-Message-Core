@@ -22,7 +22,9 @@ void main() async {
   print('Initials: ${getUserInitials(alice)}');
   print('Name   : ${getUserName(bob)}');
   print('Initials: ${getUserInitials(bob)}');
-  print('Equal? : ${alice == alice.copyWith(imageUrl: 'https://example.com/alice.jpg')}');
+  print(
+    'Equal? : ${alice == alice.copyWith(imageUrl: 'https://example.com/alice.jpg')}',
+  );
   print('');
 
   // ── Messages ─────────────────────────────────────────────────────────────
@@ -72,14 +74,23 @@ void main() async {
   );
 
   print('--- Messages ---');
-  print('Text  : "${textMsg1.text}" by ${getUserName(textMsg1.author)} [${textMsg1.status}]');
-  print('Text  : "${textMsg2.text}" by ${getUserName(textMsg2.author)} [${textMsg2.status}]');
-  print('Image : ${imageMsg.name} (${formatBytes(imageMsg.size.toInt())}) — ${imageMsg.width}x${imageMsg.height}');
-  print('Audio : ${audioMsg.name} (${formatBytes(audioMsg.size.toInt())}) — ${audioMsg.duration.inSeconds}s');
+  print(
+    'Text  : "${textMsg1.text}" by ${getUserName(textMsg1.author)} [${textMsg1.status}]',
+  );
+  print(
+    'Text  : "${textMsg2.text}" by ${getUserName(textMsg2.author)} [${textMsg2.status}]',
+  );
+  print(
+    'Image : ${imageMsg.name} (${formatBytes(imageMsg.size.toInt())}) — ${imageMsg.width}x${imageMsg.height}',
+  );
+  print(
+    'Audio : ${audioMsg.name} (${formatBytes(audioMsg.size.toInt())}) — ${audioMsg.duration.inSeconds}s',
+  );
   print('');
 
   // ── copyWith ─────────────────────────────────────────────────────────────
-  final updatedText = textMsg2.copyWith(status: Status.seen) as TextMessageModel;
+  final updatedText =
+      textMsg2.copyWith(status: Status.seen) as TextMessageModel;
   print('--- copyWith ---');
   print('Status before: ${textMsg2.status}');
   print('Status after : ${updatedText.status}');
@@ -96,7 +107,9 @@ void main() async {
 
   // ── Partial messages ─────────────────────────────────────────────────────
   print('--- Partial messages ---');
-  final partial = const PartialTextModel(text: 'A partial message being composed…');
+  final partial = const PartialTextModel(
+    text: 'A partial message being composed…',
+  );
   final full = TextMessageModel.fromPartial(
     id: 'msg-5',
     author: alice,
@@ -143,8 +156,11 @@ void main() async {
   for (final item in chatItems) {
     if (item is DateHeader) {
       dateHeaders++;
-    } else if (item is MessageSpacer) {spacers++;}
-    else if (item is Map){ messageItems++;}
+    } else if (item is MessageSpacer) {
+      spacers++;
+    } else if (item is Map) {
+      messageItems++;
+    }
   }
 
   print('Total items   : ${chatItems.length}');
