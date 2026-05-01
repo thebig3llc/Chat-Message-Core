@@ -132,7 +132,9 @@ void main() async {
 
   print('--- Room ---');
   print('Room  : ${room.name} (id: ${room.id})');
-  print('Users : ${room.users.map(ChatCoreFunctions().getUserName).join(', ')}');
+  print(
+    'Users : ${room.users.map(ChatCoreFunctions().getUserName).join(', ')}',
+  );
   print('Messages in room: ${room.lastMessages?.length}');
   print('');
 
@@ -180,7 +182,9 @@ void main() async {
   // ── Link preview fetch (requires network) ────────────────────────────────
   print('--- getPreviewData (network call) ---');
   try {
-    final preview = await ChatCoreFunctions().getPreviewData('https://flutter.dev');
+    final preview = await ChatCoreFunctions().getPreviewData(
+      'https://flutter.dev',
+    );
     print('Title : ${preview.title}');
     print('Desc  : ${preview.description}');
     print('Link  : ${preview.link}');
