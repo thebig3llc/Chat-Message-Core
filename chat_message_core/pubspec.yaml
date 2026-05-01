@@ -1,7 +1,7 @@
 name: chat_message_core
 description: Pure Dart data models and core logic for chat messaging.
-version: 0.0.1
-homepage: https://github.com/thebig3llc/Chat-Message-Ui-Kit
+version: 0.0.2
+homepage: https://github.com/thebig3llc/Chat-Message-Core
 
 environment:
   sdk: ^3.7.2
