@@ -18,10 +18,10 @@ void main() async {
   );
 
   print('--- Users ---');
-  print('Name   : ${getUserName(alice)}');
-  print('Initials: ${getUserInitials(alice)}');
-  print('Name   : ${getUserName(bob)}');
-  print('Initials: ${getUserInitials(bob)}');
+  print('Name   : ${ChatCoreFunctions().getUserName(alice)}');
+  print('Initials: ${ChatCoreFunctions().getUserInitials(alice)}');
+  print('Name   : ${ChatCoreFunctions().getUserName(bob)}');
+  print('Initials: ${ChatCoreFunctions().getUserInitials(bob)}');
   print(
     'Equal? : ${alice == alice.copyWith(imageUrl: 'https://example.com/alice.jpg')}',
   );
@@ -75,16 +75,16 @@ void main() async {
 
   print('--- Messages ---');
   print(
-    'Text  : "${textMsg1.text}" by ${getUserName(textMsg1.author)} [${textMsg1.status}]',
+    'Text  : "${textMsg1.text}" by ${ChatCoreFunctions().getUserName(textMsg1.author)} [${textMsg1.status}]',
   );
   print(
-    'Text  : "${textMsg2.text}" by ${getUserName(textMsg2.author)} [${textMsg2.status}]',
+    'Text  : "${textMsg2.text}" by ${ChatCoreFunctions().getUserName(textMsg2.author)} [${textMsg2.status}]',
   );
   print(
-    'Image : ${imageMsg.name} (${formatBytes(imageMsg.size.toInt())}) — ${imageMsg.width}x${imageMsg.height}',
+    'Image : ${imageMsg.name} (${ChatCoreFunctions().formatBytes(imageMsg.size.toInt())}) — ${imageMsg.width}x${imageMsg.height}',
   );
   print(
-    'Audio : ${audioMsg.name} (${formatBytes(audioMsg.size.toInt())}) — ${audioMsg.duration.inSeconds}s',
+    'Audio : ${audioMsg.name} (${ChatCoreFunctions().formatBytes(audioMsg.size.toInt())}) — ${audioMsg.duration.inSeconds}s',
   );
   print('');
 
@@ -132,13 +132,13 @@ void main() async {
 
   print('--- Room ---');
   print('Room  : ${room.name} (id: ${room.id})');
-  print('Users : ${room.users.map(getUserName).join(', ')}');
+  print('Users : ${room.users.map(ChatCoreFunctions().getUserName).join(', ')}');
   print('Messages in room: ${room.lastMessages?.length}');
   print('');
 
   // ── calculateChatMessages ────────────────────────────────────────────────
   print('--- calculateChatMessages ---');
-  final result = calculateChatMessages(
+  final result = ChatCoreFunctions().calculateChatMessages(
     messages,
     alice,
     dateHeaderThreshold: const Duration(minutes: 15).inMilliseconds,
@@ -170,27 +170,17 @@ void main() async {
   print('Gallery images: ${gallery.length}');
   print('');
 
-  // ── Localization ─────────────────────────────────────────────────────────
-  print('--- Localization ---');
-  const en = ChatL10nEn();
-  const es = ChatL10nEs();
-  const de = ChatL10nDe();
-  print('EN: "${en.inputPlaceholder}"');
-  print('ES: "${es.inputPlaceholder}"');
-  print('DE: "${de.inputPlaceholder}"');
-  print('');
-
   // ── formatBytes ───────────────────────────────────────────────────────────
   print('--- formatBytes ---');
   for (final bytes in [0, 512, 1024, 1536000, 10485760, 1073741824]) {
-    print('  $bytes B → ${formatBytes(bytes)}');
+    print('  $bytes B → ${ChatCoreFunctions().formatBytes(bytes)}');
   }
   print('');
 
   // ── Link preview fetch (requires network) ────────────────────────────────
   print('--- getPreviewData (network call) ---');
   try {
-    final preview = await getPreviewData('https://flutter.dev');
+    final preview = await ChatCoreFunctions().getPreviewData('https://flutter.dev');
     print('Title : ${preview.title}');
     print('Desc  : ${preview.description}');
     print('Link  : ${preview.link}');

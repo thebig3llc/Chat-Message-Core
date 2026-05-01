@@ -19,8 +19,5 @@ export 'src/models/date_header.dart';
 export 'src/models/message_spacer.dart';
 export 'src/models/unread_header_data.dart';
 export 'src/models/preview_image.dart';
-export 'src/utils/chat_l10n.dart';
-export 'src/utils/regex.dart' show regexEmail, regexImageContentType, regexLink;
-export 'src/utils/functions.dart'
-    show formatBytes, getUserInitials, getUserName, calculateChatMessages;
-export 'src/utils/preview_data_fetcher.dart' show getPreviewData;
+export 'src/utils/regex.dart';
+export 'src/utils/functions.dart';
