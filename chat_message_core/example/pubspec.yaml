@@ -3,7 +3,7 @@ description: Example demonstrating the chat_message_core package.
 publish_to: none
 
 environment:
-  sdk: ^3.7.2
+  sdk: ^3.9.2
 
 dependencies:
   chat_message_core:

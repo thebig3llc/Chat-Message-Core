@@ -4,7 +4,7 @@ version: 0.0.3
 homepage: https://github.com/thebig3llc/Chat-Message-Core
 
 environment:
-  sdk: ^3.7.2
+  sdk: ^3.9.2
 
 dependencies:
   equatable: ^2.0.7
