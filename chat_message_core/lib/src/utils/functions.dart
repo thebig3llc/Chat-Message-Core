@@ -58,14 +58,12 @@ class ChatCoreFunctions {
     String? dateLocale,
     DateFormat? timeFormat,
   }) {
-    final formattedDate =
-        dateFormat != null
-            ? dateFormat.format(dateTime)
-            : DateFormat.MMMd(dateLocale).format(dateTime);
-    final formattedTime =
-        timeFormat != null
-            ? timeFormat.format(dateTime)
-            : DateFormat.Hm(dateLocale).format(dateTime);
+    final formattedDate = dateFormat != null
+        ? dateFormat.format(dateTime)
+        : DateFormat.MMMd(dateLocale).format(dateTime);
+    final formattedTime = timeFormat != null
+        ? timeFormat.format(dateTime)
+        : DateFormat.Hm(dateLocale).format(dateTime);
     final localDateTime = dateTime.toLocal();
     final now = DateTime.now();
 
@@ -170,23 +168,22 @@ class ChatCoreFunctions {
               message.createdAt!,
               isUtc: dateIsUtc,
             ),
-            text:
-                customDateHeaderText != null
-                    ? customDateHeaderText(
-                      DateTime.fromMillisecondsSinceEpoch(
-                        message.createdAt!,
-                        isUtc: dateIsUtc,
-                      ),
-                    )
-                    : formattedDateTimeRep(
-                      DateTime.fromMillisecondsSinceEpoch(
-                        message.createdAt!,
-                        isUtc: dateIsUtc,
-                      ),
-                      dateFormat: dateFormat,
-                      dateLocale: dateLocale,
-                      timeFormat: timeFormat,
+            text: customDateHeaderText != null
+                ? customDateHeaderText(
+                    DateTime.fromMillisecondsSinceEpoch(
+                      message.createdAt!,
+                      isUtc: dateIsUtc,
                     ),
+                  )
+                : formattedDateTimeRep(
+                    DateTime.fromMillisecondsSinceEpoch(
+                      message.createdAt!,
+                      isUtc: dateIsUtc,
+                    ),
+                    dateFormat: dateFormat,
+                    dateLocale: dateLocale,
+                    timeFormat: timeFormat,
+                  ),
           ),
         );
       }
@@ -210,23 +207,22 @@ class ChatCoreFunctions {
               nextMessage!.createdAt!,
               isUtc: dateIsUtc,
             ),
-            text:
-                customDateHeaderText != null
-                    ? customDateHeaderText(
-                      DateTime.fromMillisecondsSinceEpoch(
-                        nextMessage.createdAt!,
-                        isUtc: dateIsUtc,
-                      ),
-                    )
-                    : formattedDateTimeRep(
-                      DateTime.fromMillisecondsSinceEpoch(
-                        nextMessage.createdAt!,
-                        isUtc: dateIsUtc,
-                      ),
-                      dateFormat: dateFormat,
-                      dateLocale: dateLocale,
-                      timeFormat: timeFormat,
+            text: customDateHeaderText != null
+                ? customDateHeaderText(
+                    DateTime.fromMillisecondsSinceEpoch(
+                      nextMessage.createdAt!,
+                      isUtc: dateIsUtc,
                     ),
+                  )
+                : formattedDateTimeRep(
+                    DateTime.fromMillisecondsSinceEpoch(
+                      nextMessage.createdAt!,
+                      isUtc: dateIsUtc,
+                    ),
+                    dateFormat: dateFormat,
+                    dateLocale: dateLocale,
+                    timeFormat: timeFormat,
+                  ),
           ),
         );
       }
@@ -235,8 +231,9 @@ class ChatCoreFunctions {
         chatMessages.insert(
           0,
           UnreadHeaderData(
-            marginTop:
-                nextMessageDifferentDay || nextMessageDateThreshold ? 0 : 8,
+            marginTop: nextMessageDifferentDay || nextMessageDateThreshold
+                ? 0
+                : 8,
           ),
         );
       }
@@ -279,8 +276,9 @@ class ChatCoreFunctions {
         ChatCoreRegex.regexEmail,
         caseSensitive: false,
       );
-      final textWithoutEmails =
-          text.replaceAllMapped(emailRegexp, (match) => '').trim();
+      final textWithoutEmails = text
+          .replaceAllMapped(emailRegexp, (match) => '')
+          .trim();
       if (textWithoutEmails.isEmpty) return previewData;
 
       final urlRegexp = RegExp(ChatCoreRegex.regexLink, caseSensitive: false);
@@ -305,10 +303,9 @@ class ChatCoreFunctions {
       final imageRegexp = RegExp(ChatCoreRegex.regexImageContentType);
 
       if (imageRegexp.hasMatch(response.headers['content-type'] ?? '')) {
-        final size =
-            imageSizeResolver != null
-                ? await imageSizeResolver(previewDataUrl)
-                : (height: 0.0, width: 0.0);
+        final size = imageSizeResolver != null
+            ? await imageSizeResolver(previewDataUrl)
+            : (height: 0.0, width: 0.0);
         previewDataImage = PreviewDataImage(
           height: size.height,
           url: previewDataUrl,
@@ -336,19 +333,13 @@ class ChatCoreFunctions {
       String imageUrl;
 
       if (imageUrls.isNotEmpty) {
-        imageUrl =
-            imageUrls.length == 1
-                ? _calculateUrl(imageUrls[0], proxy)
-                : await _getBiggestImageUrl(
-                  imageUrls,
-                  proxy,
-                  imageSizeResolver,
-                );
+        imageUrl = imageUrls.length == 1
+            ? _calculateUrl(imageUrls[0], proxy)
+            : await _getBiggestImageUrl(imageUrls, proxy, imageSizeResolver);
 
-        final size =
-            imageSizeResolver != null
-                ? await imageSizeResolver(imageUrl)
-                : (height: 0.0, width: 0.0);
+        final size = imageSizeResolver != null
+            ? await imageSizeResolver(imageUrl)
+            : (height: 0.0, width: 0.0);
         previewDataImage = PreviewDataImage(
           height: size.height,
           url: imageUrl,
@@ -383,11 +374,10 @@ class ChatCoreFunctions {
     final meta = document.getElementsByTagName('meta');
     final element = meta.firstWhere(
       (e) => e.attributes['property'] == propertyValue,
-      orElse:
-          () => meta.firstWhere(
-            (e) => e.attributes['name'] == propertyValue,
-            orElse: () => Element.tag(null),
-          ),
+      orElse: () => meta.firstWhere(
+        (e) => e.attributes['name'] == propertyValue,
+        orElse: () => Element.tag(null),
+      ),
     );
 
     return element.attributes['content']?.trim();
@@ -421,14 +411,13 @@ class ChatCoreFunctions {
   List<String> _getImageUrls(Document document, String baseUrl) {
     final meta = document.getElementsByTagName('meta');
     var attribute = 'content';
-    var elements =
-        meta
-            .where(
-              (e) =>
-                  e.attributes['property'] == 'og:image' ||
-                  e.attributes['property'] == 'twitter:image',
-            )
-            .toList();
+    var elements = meta
+        .where(
+          (e) =>
+              e.attributes['property'] == 'og:image' ||
+              e.attributes['property'] == 'twitter:image',
+        )
+        .toList();
 
     if (elements.isEmpty) {
       elements = document.getElementsByTagName('img');
@@ -484,10 +473,9 @@ class ChatCoreFunctions {
 
     await Future.forEach(imageUrls, (String url) async {
       final resolvedUrl = _calculateUrl(url, proxy);
-      final size =
-          imageSizeResolver != null
-              ? await imageSizeResolver(resolvedUrl)
-              : (height: 0.0, width: 0.0);
+      final size = imageSizeResolver != null
+          ? await imageSizeResolver(resolvedUrl)
+          : (height: 0.0, width: 0.0);
       final area = size.width * size.height;
       if (area > currentArea) {
         currentArea = area;
