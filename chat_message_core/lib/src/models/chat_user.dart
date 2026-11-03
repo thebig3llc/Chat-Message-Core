@@ -109,7 +109,6 @@ class _User extends ChatUser {
     String? id,
     dynamic imageUrl = _Unset,
     dynamic lastName = _Unset,
-    dynamic lastSeen = _Unset,
   }) => _User(
     createdAt: createdAt == _Unset ? this.createdAt : createdAt as int?,
     firstName: firstName == _Unset ? this.firstName : firstName as String?,
