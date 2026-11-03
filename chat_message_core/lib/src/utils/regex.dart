@@ -2,8 +2,8 @@ class ChatCoreRegex {
   /// Regex to check if text is email.
   static final regexEmail = r'[a-zA-Z0-9._%+-]+@[a-zA-Z0-9.-]+\.[a-zA-Z]{2,}';
 
-  /// Regex to check if content type is an image.
-  static final regexImageContentType = r'image\/*';
+  /// Regex to check if a Content-Type header value is an image (`image/...`).
+  static final regexImageContentType = r'^image\/';
 
   /// Regex to find all links in the text.
   static final regexLink =

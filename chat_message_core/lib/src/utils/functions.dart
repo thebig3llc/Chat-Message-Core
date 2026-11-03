@@ -260,6 +260,12 @@ class ChatCoreFunctions {
   /// Parses provided text and returns [PreviewData] for the first found link.
   /// Optionally accepts an [imageSizeResolver] to obtain image dimensions
   /// without depending on Flutter. If null, dimensions default to 0.0.
+  ///
+  /// [proxy] is prepended to the request URL and to image URLs, but never to
+  /// [PreviewData.link], which always holds the original URL.
+  ///
+  /// Does not throw: when the request fails, times out or returns a non-2xx
+  /// status, the data found so far (usually just the link) is returned.
   Future<PreviewData> getPreviewData(
     String text, {
     Future<({double height, double width})> Function(String url)?
@@ -297,30 +303,50 @@ class ChatCoreFunctions {
       if (!url.toLowerCase().startsWith('http')) {
         url = 'https://$url';
       }
-      previewDataUrl = _calculateUrl(url, proxy);
-      final uri = Uri.parse(previewDataUrl);
-      final response = await http
-          .get(uri, headers: {'User-Agent': userAgent ?? 'WhatsApp/2'})
-          .timeout(requestTimeout ?? const Duration(seconds: 5));
-      final document = parser.parse(utf8.decode(response.bodyBytes));
+      previewDataUrl = url;
+      final requestUrl = _calculateUrl(url, proxy);
 
-      final imageRegexp = RegExp(ChatCoreRegex.regexImageContentType);
+      // A single deadline covers both the headers and the body.
+      final client = http.Client();
+      final ({String contentType, List<int>? body}) page;
+      try {
+        page = await _fetchPage(
+          client,
+          Uri.parse(requestUrl),
+          userAgent ?? 'WhatsApp/2',
+        ).timeout(requestTimeout ?? const Duration(seconds: 5));
+      } finally {
+        client.close();
+      }
 
-      if (imageRegexp.hasMatch(response.headers['content-type'] ?? '')) {
+      final imageRegexp = RegExp(
+        ChatCoreRegex.regexImageContentType,
+        caseSensitive: false,
+      );
+
+      if (imageRegexp.hasMatch(page.contentType)) {
+        if (_isSkippedImageType(page.contentType)) {
+          return PreviewData(link: previewDataUrl);
+        }
+
         final size = imageSizeResolver != null
-            ? await imageSizeResolver(previewDataUrl)
+            ? await imageSizeResolver(requestUrl)
             : (height: 0.0, width: 0.0);
         previewDataImage = PreviewDataImage(
           height: size.height,
-          url: previewDataUrl,
+          url: requestUrl,
           width: size.width,
         );
         return PreviewData(image: previewDataImage, link: previewDataUrl);
       }
 
-      if (!_hasUTF8Charset(document)) {
-        return previewData;
-      }
+      final body = page.body;
+      // Not an HTML page (PDF, video, ...): nothing to extract.
+      if (body == null) return PreviewData(link: previewDataUrl);
+
+      final document = _parseDocument(body, page.contentType);
+      // Declared charset that dart:convert cannot decode.
+      if (document == null) return PreviewData(link: previewDataUrl);
 
       final title = _getTitle(document);
       if (title != null) {
@@ -387,15 +413,76 @@ class ChatCoreFunctions {
     return element.attributes['content']?.trim();
   }
 
-  bool _hasUTF8Charset(Document document) {
-    final emptyElement = Element.tag(null);
-    final meta = document.getElementsByTagName('meta');
-    final element = meta.firstWhere(
-      (e) => e.attributes.containsKey('charset'),
-      orElse: () => emptyElement,
-    );
-    if (element == emptyElement) return true;
-    return (element.attributes['charset'] ?? '').toLowerCase() == 'utf-8';
+  /// Sends a GET to [uri] and reads the body only for HTML responses, so
+  /// direct image and media links are never downloaded.
+  Future<({String contentType, List<int>? body})> _fetchPage(
+    http.Client client,
+    Uri uri,
+    String userAgent,
+  ) async {
+    final request = http.Request('GET', uri)..headers['User-Agent'] = userAgent;
+    final response = await client.send(request);
+
+    if (response.statusCode < 200 || response.statusCode >= 300) {
+      await response.stream.listen(null).cancel();
+      throw http.ClientException('HTTP ${response.statusCode}', uri);
+    }
+
+    final contentType = (response.headers['content-type'] ?? '').toLowerCase();
+    final isHtml =
+        contentType.isEmpty ||
+        contentType.contains('text/html') ||
+        contentType.contains('application/xhtml+xml');
+
+    if (!isHtml) {
+      await response.stream.listen(null).cancel();
+      return (contentType: contentType, body: null);
+    }
+
+    return (contentType: contentType, body: await response.stream.toBytes());
+  }
+
+  /// Matches the formats skipped for og:image and <img> in [_getActualImageUrl].
+  bool _isSkippedImageType(String contentType) {
+    final mimeType = contentType.split(';').first.trim();
+    return mimeType == 'image/svg+xml' || mimeType == 'image/gif';
+  }
+
+  /// Decodes [body] with the charset from [contentType] or a <meta> tag,
+  /// defaulting to UTF-8. Returns null for charsets dart:convert can't decode.
+  Document? _parseDocument(List<int> body, String contentType) {
+    final document = parser.parse(utf8.decode(body, allowMalformed: true));
+    final charset =
+        _charsetFromContentType(contentType) ?? _getMetaCharset(document);
+
+    if (charset == null || charset == 'utf-8' || charset == 'utf8') {
+      return document;
+    }
+
+    final encoding = Encoding.getByName(charset);
+    if (encoding == null) return null;
+
+    return parser.parse(encoding.decode(body));
+  }
+
+  String? _charsetFromContentType(String contentType) => RegExp(
+    r'''charset=["']?([\w.:-]+)''',
+    caseSensitive: false,
+  ).firstMatch(contentType)?.group(1)?.toLowerCase();
+
+  String? _getMetaCharset(Document document) {
+    for (final meta in document.getElementsByTagName('meta')) {
+      final charset = meta.attributes['charset'];
+      if (charset != null) return charset.trim().toLowerCase();
+
+      if (meta.attributes['http-equiv']?.toLowerCase() == 'content-type') {
+        final fromContent = _charsetFromContentType(
+          meta.attributes['content'] ?? '',
+        );
+        if (fromContent != null) return fromContent;
+      }
+    }
+    return null;
   }
 
   String? _getTitle(Document document) {
@@ -472,7 +559,7 @@ class ChatCoreFunctions {
       imageUrls.removeRange(5, imageUrls.length);
     }
 
-    var currentUrl = imageUrls[0];
+    var currentUrl = _calculateUrl(imageUrls[0], proxy);
     var currentArea = 0.0;
 
     await Future.forEach(imageUrls, (String url) async {
