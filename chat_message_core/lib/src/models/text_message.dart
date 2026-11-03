@@ -115,6 +115,7 @@ abstract class TextMessageModel extends MessageModel {
     showStatus,
     status,
     text,
+    type,
     updatedAt,
   ];
 }
@@ -164,6 +165,7 @@ class _TextMessage extends TextMessageModel {
     showStatus: showStatus == _Unset ? this.showStatus : showStatus as bool?,
     status: status == _Unset ? this.status : status as Status?,
     text: text ?? this.text,
+    type: type,
     updatedAt: updatedAt == _Unset ? this.updatedAt : updatedAt as int?,
   );
 }

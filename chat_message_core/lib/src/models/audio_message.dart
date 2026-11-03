@@ -138,6 +138,7 @@ abstract class AudioMessageModel extends MessageModel {
     showStatus,
     size,
     status,
+    type,
     updatedAt,
     uri,
   ];
@@ -194,6 +195,7 @@ class _AudioMessage extends AudioMessageModel {
     showStatus: showStatus == _Unset ? this.showStatus : showStatus as bool?,
     size: size ?? this.size,
     status: status == _Unset ? this.status : status as Status?,
+    type: type,
     updatedAt: updatedAt == _Unset ? this.updatedAt : updatedAt as int?,
     uri: uri ?? this.uri,
   );
