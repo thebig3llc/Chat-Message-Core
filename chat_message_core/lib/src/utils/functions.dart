@@ -1,7 +1,9 @@
 import 'dart:math';
 import 'dart:async';
 import 'dart:convert';
+
 import 'package:intl/intl.dart';
+
 import '../models/message.dart';
 import '../models/image_message.dart';
 import '../models/chat_user.dart';
@@ -10,9 +12,11 @@ import '../models/date_header.dart';
 import '../models/message_spacer.dart';
 import '../models/preview_image.dart';
 import '../models/unread_header_data.dart';
+
 import 'package:html/dom.dart';
 import 'package:html/parser.dart' as parser;
 import 'package:http/http.dart' as http;
+
 import 'regex.dart';
 import '../models/preview_data.dart';
 
