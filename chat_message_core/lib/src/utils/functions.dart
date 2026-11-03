@@ -1,6 +1,7 @@
 import 'dart:math';
 import 'dart:async';
 import 'dart:convert';
+import 'dart:developer' as developer;
 
 import 'package:intl/intl.dart';
 
@@ -265,11 +266,13 @@ class ChatCoreFunctions {
   /// [PreviewData.link], which always holds the original URL.
   ///
   /// Does not throw: when the request fails, times out or returns a non-2xx
-  /// status, the data found so far (usually just the link) is returned.
+  /// status, the data found so far (usually just the link) is returned and
+  /// the error is passed to [onError]. Errors are also logged in debug builds.
   Future<PreviewData> getPreviewData(
     String text, {
     Future<({double height, double width})> Function(String url)?
     imageSizeResolver,
+    void Function(Object error, StackTrace stackTrace)? onError,
     String? proxy,
     Duration? requestTimeout,
     String? userAgent,
@@ -382,7 +385,8 @@ class ChatCoreFunctions {
         link: previewDataUrl,
         title: previewDataTitle,
       );
-    } catch (e) {
+    } catch (error, stackTrace) {
+      _reportPreviewError(error, stackTrace, onError);
       return PreviewData(
         description: previewDataDescription,
         image: previewDataImage,
@@ -411,6 +415,24 @@ class ChatCoreFunctions {
     );
 
     return element.attributes['content']?.trim();
+  }
+
+  void _reportPreviewError(
+    Object error,
+    StackTrace stackTrace,
+    void Function(Object error, StackTrace stackTrace)? onError,
+  ) {
+    // Debug builds only: error messages can contain the URL the user shared.
+    assert(() {
+      developer.log(
+        'getPreviewData failed',
+        name: 'chat_message_core',
+        error: error,
+        stackTrace: stackTrace,
+      );
+      return true;
+    }());
+    onError?.call(error, stackTrace);
   }
 
   /// Sends a GET to [uri] and reads the body only for HTML responses, so
