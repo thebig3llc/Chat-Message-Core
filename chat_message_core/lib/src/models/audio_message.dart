@@ -166,33 +166,37 @@ class _AudioMessage extends AudioMessageModel {
   @override
   MessageModel copyWith({
     ChatUser? author,
-    int? createdAt,
+    dynamic createdAt = _Unset,
     Duration? duration,
     String? id,
-    String? mimeType,
+    dynamic mimeType = _Unset,
     String? name,
-    String? remoteId,
-    MessageModel? repliedMessage,
-    String? roomId,
-    bool? showStatus,
+    dynamic remoteId = _Unset,
+    dynamic repliedMessage = _Unset,
+    dynamic roomId = _Unset,
+    dynamic showStatus = _Unset,
     num? size,
-    Status? status,
-    int? updatedAt,
+    dynamic status = _Unset,
+    dynamic updatedAt = _Unset,
     String? uri,
   }) => _AudioMessage(
     author: author ?? this.author,
-    createdAt: createdAt ?? this.createdAt,
+    createdAt: createdAt == _Unset ? this.createdAt : createdAt as int?,
     duration: duration ?? this.duration,
     id: id ?? this.id,
-    mimeType: mimeType ?? this.mimeType,
+    mimeType: mimeType == _Unset ? this.mimeType : mimeType as String?,
     name: name ?? this.name,
-    remoteId: remoteId ?? this.remoteId,
-    repliedMessage: repliedMessage ?? this.repliedMessage,
-    roomId: roomId ?? this.roomId,
-    showStatus: showStatus ?? this.showStatus,
+    remoteId: remoteId == _Unset ? this.remoteId : remoteId as String?,
+    repliedMessage: repliedMessage == _Unset
+        ? this.repliedMessage
+        : repliedMessage as MessageModel?,
+    roomId: roomId == _Unset ? this.roomId : roomId as String?,
+    showStatus: showStatus == _Unset ? this.showStatus : showStatus as bool?,
     size: size ?? this.size,
-    status: status ?? this.status,
-    updatedAt: updatedAt ?? this.updatedAt,
+    status: status == _Unset ? this.status : status as Status?,
+    updatedAt: updatedAt == _Unset ? this.updatedAt : updatedAt as int?,
     uri: uri ?? this.uri,
   );
 }
+
+class _Unset {}
