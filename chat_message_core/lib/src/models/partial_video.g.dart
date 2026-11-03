@@ -24,7 +24,7 @@ Map<String, dynamic> _$PartialVideoModelToJson(PartialVideoModel instance) =>
     <String, dynamic>{
       'height': instance.height,
       'name': instance.name,
-      'repliedMessage': instance.repliedMessage,
+      'repliedMessage': instance.repliedMessage?.toJson(),
       'size': instance.size,
       'uri': instance.uri,
       'width': instance.width,

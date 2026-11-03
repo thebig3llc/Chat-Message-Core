@@ -31,11 +31,11 @@ AudioMessageModel _$AudioMessageModelFromJson(Map<String, dynamic> json) =>
 
 Map<String, dynamic> _$AudioMessageModelToJson(AudioMessageModel instance) =>
     <String, dynamic>{
-      'author': instance.author,
+      'author': instance.author.toJson(),
       'createdAt': instance.createdAt,
       'id': instance.id,
       'remoteId': instance.remoteId,
-      'repliedMessage': instance.repliedMessage,
+      'repliedMessage': instance.repliedMessage?.toJson(),
       'roomId': instance.roomId,
       'showStatus': instance.showStatus,
       'status': _$StatusEnumMap[instance.status],

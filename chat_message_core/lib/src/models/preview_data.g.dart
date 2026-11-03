@@ -18,7 +18,7 @@ PreviewData _$PreviewDataFromJson(Map<String, dynamic> json) => PreviewData(
 Map<String, dynamic> _$PreviewDataToJson(PreviewData instance) =>
     <String, dynamic>{
       'description': instance.description,
-      'image': instance.image,
+      'image': instance.image?.toJson(),
       'link': instance.link,
       'title': instance.title,
     };

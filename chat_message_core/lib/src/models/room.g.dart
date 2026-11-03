@@ -24,8 +24,8 @@ Map<String, dynamic> _$RoomToJson(Room instance) => <String, dynamic>{
   'createdAt': instance.createdAt,
   'id': instance.id,
   'imageUrl': instance.imageUrl,
-  'lastMessages': instance.lastMessages,
+  'lastMessages': instance.lastMessages?.map((e) => e.toJson()).toList(),
   'name': instance.name,
   'updatedAt': instance.updatedAt,
-  'users': instance.users,
+  'users': instance.users.map((e) => e.toJson()).toList(),
 };

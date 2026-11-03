@@ -21,7 +21,7 @@ PartialTextModel _$PartialTextModelFromJson(Map<String, dynamic> json) =>
 
 Map<String, dynamic> _$PartialTextModelToJson(PartialTextModel instance) =>
     <String, dynamic>{
-      'previewData': instance.previewData,
-      'repliedMessage': instance.repliedMessage,
+      'previewData': instance.previewData?.toJson(),
+      'repliedMessage': instance.repliedMessage?.toJson(),
       'text': instance.text,
     };

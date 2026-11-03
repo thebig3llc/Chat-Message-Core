@@ -25,7 +25,7 @@ Map<String, dynamic> _$PartialAudioModelToJson(PartialAudioModel instance) =>
       'duration': instance.duration.inMicroseconds,
       'mimeType': instance.mimeType,
       'name': instance.name,
-      'repliedMessage': instance.repliedMessage,
+      'repliedMessage': instance.repliedMessage?.toJson(),
       'size': instance.size,
       'uri': instance.uri,
     };
