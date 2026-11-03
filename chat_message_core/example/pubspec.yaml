@@ -8,3 +8,6 @@ environment:
 dependencies:
   chat_message_core:
     path: ../
+
+dev_dependencies:
+  lints: ^6.1.0
